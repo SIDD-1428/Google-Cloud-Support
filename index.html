@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Google Cloud Billing Support</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+:root{font-family:Arial,Helvetica,sans-serif;color:#202124;background:#eee}
+
+body{margin:0;min-height:100vh;background:#eee;display:flex;justify-content:center;align-items:center;padding:18px}
+
+.chat-window{width:min(748px,100%);height:min(900px,calc(100vh - 36px));min-height:600px;background:#fff;border:1px solid #b8b8b8;box-shadow:0 2px 7px rgba(0,0,0,.25);display:flex;flex-direction:column;position:relative}
+
+.header{height:75px;flex:0 0 75px;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between;padding:0 19px}
+
+.header-title{font-size:15px;font-weight:400;color:#111}.more{border:0;background:transparent;font-size:25px;line-height:1;color:#39434b;cursor:pointer;padding:5px}
+
+.notice{height:91px;flex:0 0 91px;text-align:center;padding-top:15px;font-size:13px;color:#111}
+
+.notice-top{display:flex;align-items:center;justify-content:center;gap:15px;margin-bottom:6px}.history-icon{font-size:20px;font-weight:bold;color:#202124}.notice a,.disclaimer a{color:#1a73e8;text-decoration:underline}
+
+.messages{flex:1;overflow-y:auto;padding:10px 16px 22px;scroll-behavior:smooth}
+
+.message{display:flex;gap:12px;align-items:flex-start;margin:0 0 8px}
+
+.message.assistant{padding-left:5px}
+
+.avatar{width:45px;height:45px;flex:0 0 45px;border-radius:50%;background:#f3f6fa;display:flex;align-items:center;justify-content:center;margin-top:22px;color:#111}
+
+.avatar.agent{background:#f1f3f4}
+
+.avatar svg{width:25px;height:25px}
+
+.message-body{min-width:0;max-width:calc(100% - 57px)}
+
+.sender{font-size:14px;color:#111;margin:0 0 4px;line-height:1.3}.sender span{font-size:12px;color:#555;margin-left:8px;font-weight:400}
+
+.bubble{background:#eff3f8;border-radius:0 18px 18px 18px;padding:11px 13px;font-size:14px;line-height:1.45;color:#111;max-width:100%;overflow-wrap:anywhere}
+
+.bubble p{margin:0 0 10px}.bubble p:last-child{margin-bottom:0}.bubble ul,.bubble ol{margin:13px 0 0;padding-left:28px}.bubble li{padding:1px 0}.bubble a{color:#1a73e8;text-decoration:underline}
+
+.bubble h3{font-size:16px;margin:0 0 12px;font-weight:700}.bubble h4{font-size:14px;margin:14px 0 6px}.bubble .subhead{font-weight:700;margin:12px 0 5px}
+
+.message.user{justify-content:flex-end;margin:22px 0 17px}
+
+.message.user .message-body{max-width:79%;display:flex;flex-direction:column;align-items:flex-end}
+
+.message.user .sender{width:100%;text-align:right;margin-bottom:5px}
+
+.message.user .bubble{background:#d5e4fb;border-radius:18px 0 18px 18px;padding:12px 14px;min-width:220px}
+
+.message.user .bubble strong{display:block;margin-bottom:6px}
+
+.message.user .bubble ul{margin-top:8px}
+
+.message.agent .avatar{background:#f1f3f4}
+
+.message.agent .sender{margin-top:0}
+
+.message.agent .bubble{background:#eff3f8}
+
+.system-event{margin:25px 0 27px;text-align:center;color:#202124;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:16px}
+
+.system-avatar{width:52px;height:52px;border-radius:50%;background:#c8f0d8;display:grid;place-items:center}
+
+.system-avatar svg{width:29px;height:29px}
+
+.system-event .sub{font-size:14px;color:#555}
+
+.attachment{display:flex;align-items:center;gap:11px;border:1px solid #888;border-radius:11px;background:#fff;padding:10px 13px;width:max-content;max-width:100%;margin:2px 0 4px 0;font-size:14px;font-weight:700}
+
+.pdf-icon{width:22px;height:25px;border-radius:3px;background:#ea4335;color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+
+.attachment-note{font-size:11px;color:#657080;margin:5px 0 0}
+
+.end-card{text-align:center;padding:15px 0 12px;margin:22px 0 10px}
+
+.end-icon{width:53px;height:53px;border-radius:50%;background:#d9e8ff;display:grid;place-items:center;margin:0 auto 10px}
+
+.end-icon svg{width:30px;height:30px}
+
+.end-title{font-size:16px;margin-bottom:10px}.end-subtitle{font-size:15px;color:#555}
+
+.feedback-card{margin:27px 0 15px;background:#eff3f8;border-radius:22px;padding:25px 15px 24px;text-align:center}
+
+.plant-art{height:142px;width:220px;max-width:100%;display:block;margin:0 auto 9px}
+
+.feedback-title{font-size:25px;color:#111;margin:4px 0 34px}.feedback-copy{font-size:16px;margin:0}
+
+.disclaimer{flex:0 0 auto;padding:10px 19px 8px;font-size:11px;line-height:1.12;color:#111;background:#fff}
+
+.jump{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);border:1px solid #d5d5d5;background:#fff;border-radius:24px;padding:10px 22px;color:#1a73e8;font-size:13px;box-shadow:0 1px 3px #0002;cursor:pointer}
+
+@media(max-width:600px){body{padding:0}.chat-window{width:100%;height:100vh;min-height:0;border:0}.header{height:62px;flex-basis:62px}.notice{height:84px;flex-basis:84px;font-size:12px}.messages{padding:8px 10px 15px}.sender{font-size:14px}.sender span{font-size:12px}.bubble{font-size:14px}.message.user .bubble{min-width:0}.system-event{font-size:16px}.system-event .sub{font-size:14px}.feedback-title{font-size:23px}.feedback-copy{font-size:15px}.disclaimer{font-size:11px;padding:8px 12px}.jump{bottom:100px}}
+
+</style>
+
+</head>
+
+<body>
+
+<main class="chat-window">
+
+<header class="header"><div class="header-title">Chat with Billing Support</div><button class="more" aria-label="More options">⋮</button></header>
+
+<section class="notice">
+
+  <div class="notice-top"><span class="history-icon">◴</span><span>Chat history is stored</span></div>
+
+  <div>Please do not send any sensitive information. <a href="#" onclick="return false">Learn more</a></div>
+
+</section>
+
+
+
+<section class="messages" id="messages">
+
+<!-- Conversation transcript: edit the message text and timestamps directly in these blocks. -->
+
+
+
+<div class="message assistant">
+
+  <div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 18.2h11.1a4.1 4.1 0 0 0 .2-8.2 5.8 5.8 0 0 0-11-1.2 4.7 4.7 0 0 0-.3 9.4Z"/></svg></div>
+
+  <div class="message-body">
+
+    <div class="sender">Google Cloud Billing Support <span>12/8/26, 11:26 PM</span></div>
+
+    <div class="bubble">
+
+      <p>Hi, I'm your AI agent for Google Cloud. Let's solve your issue.</p>
+
+      <ul>
+
+        <li>For Maps billing, please contact <a href="https://console.cloud.google.com/google/maps-apis/support" target="_blank" rel="noopener noreferrer">Maps Support ↗</a>.</li>
+
+        <li>For non-billing issues, please refer to the other <a href="https://console.cloud.google.com/support" target="_blank" rel="noopener noreferrer">contact options ↗</a>.</li>
+
+        <li>For Workspace issues, please contact <a href="https://knowledge.workspace.google.com/admin/support/contact-google-workspace-support?visit_id=639323548756317717-1995405531&rd=1" target="_blank" rel="noopener noreferrer">Workspace Support ↗</a>.</li>
+
+      </ul>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<div class="message assistant">
+
+  <div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 18.2h11.1a4.1 4.1 0 0 0 .2-8.2 5.8 5.8 0 0 0-11-1.2 4.7 4.7 0 0 0-.3 9.4Z"/></svg></div>
+
+  <div class="message-body"><div class="bubble">Select one of the billing accounts for which you are a billing admin</div></div>
+
+</div>
+
+
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:26 PM</span></div>
+
+    <div class="bubble"><strong>Billing account</strong>New Poruthur Stores (01EFD5-3E8562-EF9F15)</div>
+
+  </div>
+
+</div>
+
+
+
+<div class="message assistant">
+
+  <div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 18.2h11.1a4.1 4.1 0 0 0 .2-8.2 5.8 5.8 0 0 0-11-1.2 4.7 4.7 0 0 0-.3 9.4Z"/></svg></div>
+
+  <div class="message-body"><div class="sender">Google Cloud Billing Support <span>12/8/26, 11:27 PM</span></div>
+
+    <div class="bubble">Explain your problem clearly in a few sentences, with as much detail as possible, and I'll try to help. If at any point I am not helpful and you'd like to chat with a human agent, let me know. I'll connect you to a human agent and share a copy of our conversation so they can better assist you.</div>
+
+  </div>
+
+</div>
+
+
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:27 PM</span></div>
+
+    <div class="bubble">
+
+      Hello Google Cloud Billing Support Team,<br><br>
+
+      I would like clarification regarding a payment of approximately USD 125 (₹11,978.97 INR) that was made on 9 July 2026 while upgrading my Firebase project from the Spark plan to the Blaze plan.<br><br>
+
+      During the billing account setup process, I was required to make this payment to activate the billing account.<br><br>
+
+      I would like to understand:
+
+      <ol>
+
+        <li>What exactly was this $125 payment collected for?</li>
+
+        <li>If it was an actual payment, can you provide the corresponding invoice and detailed breakdown?</li>
+
+        <li>Is this amount available as billing credit against my subsequent Google Cloud usage?</li>
+
+      </ol>
+
+      <br>I have continued using Firebase Blaze and would appreciate clarification regarding the nature and status of this payment.<br>Thankyou for your assistance
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<div class="message assistant">
+
+  <div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 18.2h11.1a4.1 4.1 0 0 0 .2-8.2 5.8 5.8 0 0 0-11-1.2 4.7 4.7 0 0 0-.3 9.4Z"/></svg></div>
+
+  <div class="message-body"><div class="sender">Google Cloud Billing Support <span>12/8/26, 11:28 PM</span></div>
+
+    <div class="bubble">
+
+      <h3>Account Status &amp; Transaction Verification</h3>
+
+      <p>Your active Google Cloud Billing account (01EFD5-3E8562-EF9F15) was activated on July 9, 2026, operates in INR, and is set up on a standard post-pay threshold charging model (with an automatic charging threshold of ₹2,000.00).</p>
+
+      <p>A review of your transaction history and usage for the period of July 1, 2026, through July 31, 2026 (as well as overall transaction logs from June 1, 2026, to December 9, 2026) indicates:</p>
+
+      <div class="subhead">Usage Breakdown (2026-07-01 to 2026-07-31)</div>
+
+      <p>Your final net cost was ₹0.00, with ₹0.17 in spending-based discounts applied to Cloud Run Functions.</p>
+
+      <div class="subhead">Transaction Records</div>
+
+      <p> There is a recorded payment, invoice, or verification charge matching ₹11,978.97 (or ~$125 USD) on this billing account on the name of "Billing service activation" made on 9th of July, 2026.</p>
+
+
+
+      <p><strong>Purpose of Activation Prepayments:</strong> In certain regions (such as India) or under specific risk/payment method checks, Google Cloud requires a one-time validation prepayment or a temporary verification hold to activate or reopen a self-serve Postpay billing account and ensure payment method validity.</p>
+
+      <p><strong>Reason for the Transaction: </strong> Your Google account was previously flagged as high-risk due to outstanding dues, primarily associated with Google Cloud services. Consequently, setting up a billing account to activate the Firebase Blaze plan was restricted and required a security deposit. This amount was charged as part of the Blaze plan activation process.</p>
+
+      <p><strong>Refund Eligibility for the Security Deposit:</strong> The security deposit will be refunded to the original payment method once either of the following conditions is met: the remaining credits worth <b>₹18,741.36</b> are fully utilised, or the credits expire on <b>18th February 2027</b>, whichever occurs earlier.</h4>
+
+      <ol>
+
+
+
+        <li><strong>Tax Information Alert:</strong> Note that your billing account currently flags missing India tax details (India tax info missing GSTIN). You can update this in the Cloud Console under Billing &gt; Payment settings.</li>
+
+      </ol>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+
+
+
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:29 PM</span></div><div class="bubble">is there an option to escalate this to a support agent</div></div>
+
+</div>
+
+
+
+<div class="message assistant">
+
+  <div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 18.2h11.1a4.1 4.1 0 0 0 .2-8.2 5.8 5.8 0 0 0-11-1.2 4.7 4.7 0 0 0-.3 9.4Z"/></svg></div>
+
+  <div class="message-body"><div class="sender">Google Cloud Billing Support <span>12/8/26, 11:30 PM</span></div><div class="bubble">To continue with a human support representative, please select from the option(s) below.</div></div>
+
+</div>
+
+
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:30 PM</span></div><div class="bubble">Start a live chat with the following details.<br><br><strong>Issue description</strong><br>payment of approximately USD 125 (₹11,978.97 INR) that was made on 9 July 2026 while upgrading my Firebase project from spark to blaze plan</div></div>
+
+</div>
+
+
+
+<div class="message assistant">
+
+  <div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 18.2h11.1a4.1 4.1 0 0 0 .2-8.2 5.8 5.8 0 0 0-11-1.2 4.7 4.7 0 0 0-.3 9.4Z"/></svg></div>
+
+  <div class="message-body"><div class="sender">Google Cloud Billing Support <span>12/8/26, 11:31 PM</span></div><div class="bubble">Great, I’ll connect you over live chat to an agent to discuss your needs.</div></div>
+
+</div>
+
+
+
+<div class="system-event">
+
+  <div class="system-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M4 12v4h3v-5H5M20 12v4h-3v-5h2"/><path d="M8 18h5"/></svg></div>
+
+  <div>Danica has been assigned to the case</div>
+
+  <div class="sub">Complete at 12/8/26, 11:34 PM IST</div>
+
+</div>
+
+
+
+<div class="message agent">
+
+  <div class="avatar agent" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v4h3v-5H5M20 13v4h-3v-5h2"/><path d="M8 18h5"/><path d="M12 4v2"/></svg></div>
+
+  <div class="message-body"><div class="sender">Danica <span>12/8/26, 11:35 PM</span></div><div class="bubble">Thank you for contacting Google Cloud Support. My name is Danica and I'll be working with you today. While I read over your message, is there anything else you'd like to add?<br><br>Hi there! I hope you're doing great today.</div></div>
+
+</div>
+
+
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:36 PM</span></div><div class="bubble">yep, you too.</div></div>
+
+</div>
+
+
+
+<div class="message agent">
+
+  <div class="avatar agent" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v4h3v-5H5M20 13v4h-3v-5h2"/><path d="M8 18h5"/><path d="M12 4v2"/></svg></div>
+
+  <div class="message-body"><div class="sender">Danica <span>12/8/26, 11:36 PM</span></div><div class="bubble">Before anything else, can you provide your first name so I can address you properly?</div></div>
+
+</div>
+
+
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:37 PM</span></div><div class="bubble">Siddharth</div></div>
+
+</div>
+
+
+
+<div class="message agent">
+
+  <div class="avatar agent" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v4h3v-5H5M20 13v4h-3v-5h2"/><path d="M8 18h5"/><path d="M12 4v2"/></svg></div>
+
+  <div class="message-body"><div class="sender">Danica <span>12/8/26, 11:37 PM</span></div><div class="bubble">Thank you so much for that, Siddharth.<br><br>Can you confirm how can I help you today?</div></div>
+
+</div>
+
+
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:38 PM</span></div><div class="bubble">you may refer to the above messages, I was charged a total of 125 dollars as an upfront while upgrading from a firebase spark plan to blaze plan<br><br>while i search the official document and other resources, such an upgradation fee never existed</div></div>
+
+</div>
+
+
+
+<div class="message agent">
+
+  <div class="avatar agent" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v4h3v-5H5M20 13v4h-3v-5h2"/><path d="M8 18h5"/><path d="M12 4v2"/></svg></div>
+
+  <div class="message-body"><div class="sender">Danica <span>12/8/26, 11:39 PM</span></div><div class="bubble">Got it, thank you so much for sharing that information. Allow me 5-7 minutes and I'll get back to you, let me just check as well your billing account.</div></div>
+
+</div>
+
+
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:40 PM</span></div><div class="bubble">Could you please help me clarify the same</div></div>
+
+</div>
+
+<div class="message user">
+
+</div>
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:40 PM</span></div><div class="bubble">I hope you're working on it?</div></div>
+
+</div>
+
+
+
+<div class="message agent">
+
+  <div class="avatar agent" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v4h3v-5H5M20 13v4h-3v-5h2"/><path d="M8 18h5"/><path d="M12 4v2"/></svg></div>
+
+  <div class="message-body"><div class="sender">Danica <span>12/8/26, 11:41 PM</span></div><div class="bubble">Yes, I'm still checking on the transactions. Please bear with me on this.</div></div>
+
+</div>
+
+
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:42 PM</span></div><div class="bubble">sure</div></div>
+
+</div>
+
+
+
+<div class="message agent">
+
+  <div class="avatar agent" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v4h3v-5H5M20 13v4h-3v-5h2"/><path d="M8 18h5"/><path d="M12 4v2"/></svg></div>
+
+  <div class="message-body"><div class="sender">Danica <span>12/8/26, 11:43 PM</span></div><div class="bubble">Thank you so much for staying connected, can you share with me a confirmation of the payment you mentioned?</div></div>
+
+</div>
+
+
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:44 PM</span></div><div class="bubble">yep, just a sec</div></div>
+
+</div>
+
+
+
+<div class="message agent">
+
+  <div class="avatar agent" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v4h3v-5H5M20 13v4h-3v-5h2"/><path d="M8 18h5"/><path d="M12 4v2"/></svg></div>
+
+  <div class="message-body"><div class="sender">Danica <span>12/8/26, 11:44 PM</span></div><div class="bubble">Just take your time</div></div>
+
+</div>
+
+
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:45 PM</span></div>
+
+    <div class="bubble">
+
+      <a class="attachment" id="paymentPdfLink" href="#" target="_blank" rel="noopener noreferrer">
+
+        <span class="pdf-icon">PDF</span>
+
+        <span>DOC-20261207-WA0006.pdf</span>
+
+      </a>
+
+      <div class="attachment-note">Payment confirmation document · PDF</div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<div class="message agent">
+
+  <div class="avatar agent" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v4h3v-5H5M20 13v4h-3v-5h2"/><path d="M8 18h5"/><path d="M12 4v2"/></svg></div>
+
+  <div class="message-body"><div class="sender">Danica <span>12/8/26, 11:46 PM</span></div><div class="bubble">Thank you so much for sharing this file, let me just try to locate this payment.</div></div>
+
+</div>
+
+
+
+
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:47 PM</span></div><div class="bubble">Yes, please</div></div>
+
+</div>
+
+
+
+<div class="message agent">
+
+  <div class="avatar agent" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v4h3v-5H5M20 13v4h-3v-5h2"/><path d="M8 18h5"/><path d="M12 4v2"/></svg></div>
+
+  <div class="message-body"><div class="sender">Danica <span>12/8/26, 11:48 PM</span></div><div class="bubble">Apologies for keeping you waiting.
+
+
+
+Upon reviewing the records, I found that your Google account was flagged as high-risk in 2024 due to outstanding payments for Google Cloud services. Specifically, you had an active Google AI subscription, but the associated payments were unsuccessful despite multiple reminders. As a result, your account was restricted from accessing certain Google Cloud services.
+
+
+
+<br><br>This previous billing issue also explains the USD 125 charge collected during the Firebase Blaze plan activation process. Since your billing account was subject to restrictions, an additional security deposit was required as a measure of financial assurance in the name of Blaze Activation. This amount was consequently collected as part of the billing activation process.
+
+
+
+Please note that Firebase Blaze plan activation is generally free of charge. However, in your case, the security deposit was required due to the account's previous payment history.
+
+
+
+<br><br>Regarding the refund: The security deposit will be returned to your original payment method once either of the following conditions is met:
+
+<br>
+
+\- The allocated credits worth <b>₹18,741.36</b> are fully utilised.
+
+<br>- The credits reach their expiry date, <b>18 February 2027</b>.
+
+
+
+Whichever of these conditions occurs first will determine when the refund is initiated.
+
+</div></div>
+
+</div>
+
+
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:49 PM</span></div><div class="bubble">So I will have to wait till the credits get over or till the credits expire, ryt?</div></div>
+
+</div>
+
+
+
+
+
+<div class="message agent">
+
+  <div class="avatar agent" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v4h3v-5H5M20 13v4h-3v-5h2"/><path d="M8 18h5"/><path d="M12 4v2"/></svg></div>
+
+  <div class="message-body"><div class="sender">Danica <span>12/8/26, 11:50 PM</span></div><div class="bubble">You're right, do you still have a question about this payment?</div></div>
+
+</div>
+
+
+
+<div class="message user">
+
+  <div class="message-body"><div class="sender">You <span>12/8/26, 11:51 PM</span></div><div class="bubble">nah nah all cool, Thanks for the time</div></div>
+
+</div>
+
+
+
+<div class="message agent">
+
+  <div class="avatar agent" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v4h3v-5H5M20 13v4h-3v-5h2"/><path d="M8 18h5"/><path d="M12 4v2"/></svg></div>
+
+  <div class="message-body"><div class="sender">Danica <span>12/8/26, 11:52 PM</span></div><div class="bubble">
+
+    Alright, if you don't have any questions about your billing account, just a quick recap of our conversation today, Siddharth: you reached out regarding a clarity on the $125 that you were charged for upgrading from the Firebase Spark plan to the Blaze plan. We clarified that this fee was charged to activate billing services on your account in order to enable Blaze Plan in your Firebase project. However, generally there is no upgrade fee when switching to the Blaze plan, but then your case stands different from the usual scenario. Since everything is resolved and you have no further questions about this charge, feel free to reach back out anytime if you need assistance in the future.<br><br>
+
+    Thank you for chatting with Google Cloud Support. By the way, there's a short survey coming up and we'd love to hear your feedback about our interaction today. Have a great day!
+
+  </div></div>
+
+</div>
+
+
+
+<div class="end-card">
+
+  <div class="end-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v12H9l-4 4V4Z"/><path d="m11 11 2 2 4-4"/></svg></div>
+
+  <div class="end-title">Your chat session has ended. Thank you for contacting Google support.</div>
+
+  <div class="end-subtitle">We will email a transcript of this chat to you.</div>
+
+</div>
+
+
+
+<div class="feedback-card">
+
+  <svg class="plant-art" viewBox="0 0 220 142" xmlns="http\://www\.w3.org/2000/svg">
+
+    <path d="M35 125h150" stroke="#202124" stroke-width="1.5"/>
+
+    <path d="M65 125 74 62h29l9 63Z" fill="#fbbc04" stroke="#202124" stroke-width="1.5"/>
+
+    <path d="M103 81 136 99 116 125H93Z" fill="#fbbc04" stroke="#202124" stroke-width="1.5"/>
+
+    <path d="M124 125c-7-22 0-48 19-63 18 15 25 39 17 63Z" fill="#b7e5cb" stroke="#202124" stroke-width="1.5"/>
+
+    <path d="M141 66V19M141 43c-20-2-28-13-30-25 17 1 27 9 30 25ZM143 53c17-1 27-9 31-22-17 0-28 8-31 22ZM140 78c-18-1-28-8-34-20 17-1 28 6 34 20Z" fill="#34a853" stroke="#202124" stroke-width="1.1"/>
+
+    <path d="M142 19c-1-7 2-11 7-14" fill="none" stroke="#202124" stroke-width="1.3"/>
+
+    <circle cx="94" cy="26" r="3" fill="#fbbc04"/><circle cx="178" cy="31" r="2.8" fill="#ea4335"/><circle cx="132" cy="7" r="2" fill="#4285f4"/>
+
+    <path d="M179 55c4-4 6-9 5-14" fill="none" stroke="#aab4c0" stroke-width="1.2"/>
+
+  </svg>
+
+  <div class="feedback-title">Thanks for your response!</div>
+
+  <p class="feedback-copy">We'll use your feedback to grow our products and services.</p>
+
+</div>
+
+</section>
+
+
+
+<button class="jump" id="jump">Jump to bottom</button>
+
+<footer class="disclaimer">
+
+  Google AI support may provide inaccurate results. It is intended to handle support inquiries only, and not designed or intended to meet your financial, legal, compliance or other obligations. In addition to transferring you to a support agent, it may suggest or perform actions with your explicit consent. Please review all proposed actions carefully. The <a href="#" onclick="return false">Google Cloud Privacy Notice</a> applies to your use of this feature.
+
+</footer>
+
+</main>
+
+<script>
+
+// PASTE YOUR PDF FILE PATH HERE.
+
+// Example Windows path: C:\\\Users\\\YourName\\\Documents\\\DOC-20261207-WA0006.pdf
+
+// You can paste either C:\\\\... or file:///C:/...; the code converts it to a file URL.
+
+const attachmentFilePath = "C:/Users/siddh/Downloads/5736700746.pdf";
+
+
+
+function toLocalFileUrl(path) {
+  const trimmed = path.trim();
+  if (!trimmed) return "#";
+  if (/^file:\/\//i.test(trimmed)) return trimmed;
+  return "file:///" + trimmed.replace(/\\/g, "/").replace(/^\/+/, "");
+}
+
+
+
+document.getElementById("paymentPdfLink").href = toLocalFileUrl(attachmentFilePath);
+
+
+
+document.getElementById('jump').addEventListener('click',()=>{
+
+  const area=document.getElementById('messages');
+
+  area.scrollTo({top:area.scrollHeight,behavior:'smooth'});
+
+});
+
+</script>
+
+</body>
+
+</html>
